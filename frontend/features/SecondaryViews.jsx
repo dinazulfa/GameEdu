@@ -1,44 +1,13 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
-import RecentQuestionsCard from '../components/RecentQuestionsCard';
 import GameModeCard from '../components/GameModeCard';
 
 export default function SecondaryViews({
   activeNav,
-  questions,
   gameModes,
   onBackHome,
-  onAddQuestion,
-  onEditQuestion,
   onUseMode,
 }) {
-  if (activeNav === 'bank-soal') {
-    return (
-      <div className="center-column">
-        <div className="subpage-card">
-          <div className="subpage-header">
-            <div>
-              <h1 className="section-card-title">Bank Soal</h1>
-              <p className="mode-desc">
-                Kelola kumpulan soal per bab dan level taksonomi Bloom.
-              </p>
-            </div>
-            <button type="button" className="edit-btn" onClick={onBackHome}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <ArrowLeft size={14} /> Beranda
-              </span>
-            </button>
-          </div>
-          <RecentQuestionsCard
-            questions={questions}
-            onAddQuestion={onAddQuestion}
-            onEditQuestion={onEditQuestion}
-          />
-        </div>
-      </div>
-    );
-  }
-
   if (activeNav === 'sesi-game') {
     return (
       <div className="center-column">

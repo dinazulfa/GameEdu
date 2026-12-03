@@ -2,11 +2,18 @@ import React, { useState } from 'react';
 import { Menu } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import DashboardPage from '../features/DashboardPage';
+import BankSoalPage from '../features/BankSoalPage';
+import QuestionFormPage from '../features/QuestionFormPage';
 import SecondaryViews from '../features/SecondaryViews';
-import { QuestionModal, GameSessionModal } from '../components/Modals';
+import {
+  QuizModal,
+  ConfirmDeleteModal,
+  GameSessionModal,
+} from '../components/Modals';
 import {
   INITIAL_STATS,
   GAME_MODES,
+  INITIAL_QUIZZES,
   INITIAL_QUESTIONS,
   INITIAL_IMPORT,
   INITIAL_NOTIFICATIONS,
@@ -18,17 +25,27 @@ export default function App() {
   const [activeNav, setActiveNav] = useState('beranda');
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const [quizzes, setQuizzes] = useState(INITIAL_QUIZZES);
+  const [selectedQuizId, setSelectedQuizId] = useState('quiz-b3');
   const [questions, setQuestions] = useState(INITIAL_QUESTIONS);
-  const [extraCount, setExtraCount] = useState(0);
   const [importJob, setImportJob] = useState(INITIAL_IMPORT);
   const [invites, setInvites] = useState(INITIAL_INVITES);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
 
-  const [questionModalOpen, setQuestionModalOpen] = useState(false);
-  const [editingQuestion, setEditingQuestion] = useState(null);
+  // Full-page question add/edit state
+  const [questionForm, setQuestionForm] = useState(null);
+  // { mode: 'add'|'edit', question: obj|null, defaultQuizId: string, returnTo: 'beranda'|'bank-soal' }
+
+  // Quiz create/edit modal state
+  const [quizModalOpen, setQuizModalOpen] = useState(false);
+  const [editingQuiz, setEditingQuiz] = useState(null);
+  const [quizToDelete, setQuizToDelete] = useState(null);
 
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
   const [selectedMode, setSelectedMode] = useState(null);
+  const [selectedSessionChapter, setSelectedSessionChapter] = useState(
+    'Bab 3 · Barisan dan deret'
+  );
 
   const [toast, setToast] = useState('');
 
@@ -39,12 +56,17 @@ export default function App() {
     }, 3000);
   };
 
-  const totalQuestions = 24 + extraCount;
-  const hotsQuestions = questions.filter((q) =>
+  const bab3Quiz = quizzes.find((q) => q.id === 'quiz-b3');
+  const bab3Questions = questions.filter((q) => q.quizId === 'quiz-b3');
+  const totalQuestions =
+    (bab3Quiz?.baseExtraCount ?? 20) + bab3Questions.length;
+
+  const hotsQuestions = bab3Questions.filter((q) =>
     ['C4', 'C5', 'C6'].includes(q.bloom)
   ).length;
-  const hotsBase = 6 + (hotsQuestions - 1);
-  const hotsPercent = Math.round((hotsBase / totalQuestions) * 100);
+  const hotsBase = (bab3Quiz?.baseBloomCounts?.high ?? 5) + hotsQuestions;
+  const hotsPercent =
+    totalQuestions > 0 ? Math.round((hotsBase / totalQuestions) * 100) : 0;
 
   const computedStats = INITIAL_STATS.map((stat) => {
     if (stat.id === 'total-soal') {
@@ -58,7 +80,7 @@ export default function App() {
       return {
         ...stat,
         value: `18 dari ${totalQuestions}`,
-        progress: Math.min(100, Math.round((18 / totalQuestions) * 100)),
+        progress: Math.min(100, Math.round((18 / Math.max(1, totalQuestions)) * 100)),
       };
     }
     if (stat.id === 'soal-hots') {
@@ -71,17 +93,69 @@ export default function App() {
     return stat;
   });
 
+  const openQuestionForm = ({
+    question = null,
+    defaultQuizId = selectedQuizId,
+    returnTo = activeNav,
+  }) => {
+    setQuestionForm({
+      question,
+      defaultQuizId,
+      returnTo,
+    });
+  };
+
   const handleSaveQuestion = (saved) => {
+    const isEdit = questions.some((q) => q.id === saved.id);
     setQuestions((prev) => {
-      const exists = prev.some((q) => q.id === saved.id);
-      if (exists) {
-        showToast('Soal berhasil diperbarui');
+      if (isEdit) {
         return prev.map((q) => (q.id === saved.id ? saved : q));
       }
-      setExtraCount((c) => c + 1);
-      showToast('Soal baru ditambahkan ke Bab 3');
-      return [saved, ...prev];
+      return [...prev, saved];
     });
+    if (saved.quizId) {
+      setSelectedQuizId(saved.quizId);
+    }
+    const targetQuiz = quizzes.find((q) => q.id === saved.quizId);
+    showToast(
+      isEdit
+        ? 'Soal berhasil diperbarui'
+        : `Soal baru ditambahkan ke ${targetQuiz?.title || 'kuis'}`
+    );
+    const returnNav = questionForm?.returnTo || 'bank-soal';
+    setQuestionForm(null);
+    setActiveNav(returnNav);
+  };
+
+  const handleDeleteQuestion = (question) => {
+    setQuestions((prev) => prev.filter((q) => q.id !== question.id));
+    showToast('Soal dihapus dari kuis');
+  };
+
+  const handleSaveQuiz = (savedQuiz) => {
+    const exists = quizzes.some((q) => q.id === savedQuiz.id);
+    setQuizzes((prev) => {
+      if (exists) {
+        return prev.map((q) => (q.id === savedQuiz.id ? savedQuiz : q));
+      }
+      return [...prev, savedQuiz];
+    });
+    setSelectedQuizId(savedQuiz.id);
+    showToast(exists ? 'Kuis diperbarui' : `Kuis "${savedQuiz.title}" dibuat`);
+  };
+
+  const handleConfirmDeleteQuiz = () => {
+    if (!quizToDelete) return;
+    const deletedId = quizToDelete.id;
+    const deletedTitle = quizToDelete.title;
+    const remaining = quizzes.filter((q) => q.id !== deletedId);
+    setQuizzes(remaining);
+    setQuestions((prev) => prev.filter((q) => q.quizId !== deletedId));
+    if (selectedQuizId === deletedId) {
+      setSelectedQuizId(remaining[0]?.id || '');
+    }
+    setQuizToDelete(null);
+    showToast(`Kuis "${deletedTitle}" dihapus`);
   };
 
   const handleLaunchSession = ({ mode, className, chapter }) => {
@@ -107,12 +181,143 @@ export default function App() {
     showToast('Ajakan berbagi soal diterima');
   };
 
+  const handleSelectNav = (navId) => {
+    setQuestionForm(null);
+    setActiveNav(navId);
+  };
+
+  const renderMainContent = () => {
+    if (questionForm) {
+      const backLabel =
+        questionForm.returnTo === 'beranda'
+          ? 'Kembali ke beranda'
+          : 'Kembali ke bank soal';
+      return (
+        <QuestionFormPage
+          quizzes={quizzes}
+          initialQuestion={questionForm.question}
+          defaultQuizId={questionForm.defaultQuizId}
+          backLabel={backLabel}
+          onBack={() => setQuestionForm(null)}
+          onSave={handleSaveQuestion}
+          onShowToast={showToast}
+        />
+      );
+    }
+
+    if (activeNav === 'beranda') {
+      return (
+        <DashboardPage
+          stats={computedStats}
+          gameModes={GAME_MODES}
+          questions={bab3Questions}
+          importJob={importJob}
+          notifications={notifications}
+          tip={DAILY_TIP}
+          invites={invites}
+          onCreateSession={() => {
+            setSelectedMode(null);
+            setSelectedSessionChapter('Bab 3 · Barisan dan deret');
+            setSessionModalOpen(true);
+          }}
+          onUseMode={(mode) => {
+            setSelectedMode(mode);
+            setSelectedSessionChapter('Bab 3 · Barisan dan deret');
+            setSessionModalOpen(true);
+          }}
+          onAddQuestion={() =>
+            openQuestionForm({
+              question: null,
+              defaultQuizId: 'quiz-b3',
+              returnTo: 'beranda',
+            })
+          }
+          onEditQuestion={(q) =>
+            openQuestionForm({
+              question: q,
+              defaultQuizId: q.quizId || 'quiz-b3',
+              returnTo: 'beranda',
+            })
+          }
+          onCancelImport={() => {
+            setImportJob((prev) => ({ ...prev, active: false }));
+            showToast('Impor CSV dibatalkan');
+          }}
+          onRestartImport={() => {
+            setImportJob(INITIAL_IMPORT);
+            showToast('Impor CSV dilanjutkan');
+          }}
+          onAcceptInvite={handleAcceptInvite}
+          onNavigatePanel={(target) => {
+            if (target === 'bank-soal') {
+              handleSelectNav('bank-soal');
+            } else {
+              showToast('Menampilkan detail panel');
+            }
+          }}
+        />
+      );
+    }
+
+    if (activeNav === 'bank-soal') {
+      return (
+        <BankSoalPage
+          quizzes={quizzes}
+          questions={questions}
+          selectedQuizId={selectedQuizId}
+          onSelectQuiz={setSelectedQuizId}
+          onOpenNewQuiz={() => {
+            setEditingQuiz(null);
+            setQuizModalOpen(true);
+          }}
+          onEditQuiz={(quiz) => {
+            setEditingQuiz(quiz);
+            setQuizModalOpen(true);
+          }}
+          onDeleteQuiz={(quiz) => setQuizToDelete(quiz)}
+          onAddQuestion={(quizId) =>
+            openQuestionForm({
+              question: null,
+              defaultQuizId: quizId || selectedQuizId || quizzes[0]?.id,
+              returnTo: 'bank-soal',
+            })
+          }
+          onEditQuestion={(q) =>
+            openQuestionForm({
+              question: q,
+              defaultQuizId: q.quizId,
+              returnTo: 'bank-soal',
+            })
+          }
+          onDeleteQuestion={handleDeleteQuestion}
+          onUseQuizInSession={(quiz) => {
+            setSelectedMode(null);
+            setSelectedSessionChapter(quiz.title);
+            setSessionModalOpen(true);
+          }}
+        />
+      );
+    }
+
+    return (
+      <SecondaryViews
+        activeNav={activeNav}
+        gameModes={GAME_MODES}
+        onBackHome={() => handleSelectNav('beranda')}
+        onUseMode={(mode) => {
+          setSelectedMode(mode);
+          setSessionModalOpen(true);
+        }}
+      />
+    );
+  };
+
   return (
     <div className="app-outer">
       <div className="app-shell">
         <Sidebar
           activeNav={activeNav}
-          onSelectNav={setActiveNav}
+          onSelectNav={handleSelectNav}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
         />
@@ -130,81 +335,34 @@ export default function App() {
             <span className="brand-name">DOLAN</span>
           </div>
 
-          {activeNav === 'beranda' ? (
-            <DashboardPage
-              stats={computedStats}
-              gameModes={GAME_MODES}
-              questions={questions}
-              importJob={importJob}
-              notifications={notifications}
-              tip={DAILY_TIP}
-              invites={invites}
-              onCreateSession={() => {
-                setSelectedMode(null);
-                setSessionModalOpen(true);
-              }}
-              onUseMode={(mode) => {
-                setSelectedMode(mode);
-                setSessionModalOpen(true);
-              }}
-              onAddQuestion={() => {
-                setEditingQuestion(null);
-                setQuestionModalOpen(true);
-              }}
-              onEditQuestion={(q) => {
-                setEditingQuestion(q);
-                setQuestionModalOpen(true);
-              }}
-              onCancelImport={() => {
-                setImportJob((prev) => ({ ...prev, active: false }));
-                showToast('Impor CSV dibatalkan');
-              }}
-              onRestartImport={() => {
-                setImportJob(INITIAL_IMPORT);
-                showToast('Impor CSV dilanjutkan');
-              }}
-              onAcceptInvite={handleAcceptInvite}
-              onNavigatePanel={(target) => {
-                if (target === 'bank-soal') {
-                  setActiveNav('bank-soal');
-                } else {
-                  showToast('Menampilkan detail panel');
-                }
-              }}
-            />
-          ) : (
-            <SecondaryViews
-              activeNav={activeNav}
-              questions={questions}
-              gameModes={GAME_MODES}
-              onBackHome={() => setActiveNav('beranda')}
-              onAddQuestion={() => {
-                setEditingQuestion(null);
-                setQuestionModalOpen(true);
-              }}
-              onEditQuestion={(q) => {
-                setEditingQuestion(q);
-                setQuestionModalOpen(true);
-              }}
-              onUseMode={(mode) => {
-                setSelectedMode(mode);
-                setSessionModalOpen(true);
-              }}
-            />
-          )}
+          {renderMainContent()}
         </main>
       </div>
 
-      <QuestionModal
-        isOpen={questionModalOpen}
-        initialQuestion={editingQuestion}
-        onClose={() => setQuestionModalOpen(false)}
-        onSave={handleSaveQuestion}
+      <QuizModal
+        isOpen={quizModalOpen}
+        initialQuiz={editingQuiz}
+        onClose={() => setQuizModalOpen(false)}
+        onSave={handleSaveQuiz}
+      />
+
+      <ConfirmDeleteModal
+        isOpen={Boolean(quizToDelete)}
+        title="Hapus kuis?"
+        description={
+          quizToDelete
+            ? `Kuis "${quizToDelete.title}" beserta soal di dalamnya akan dihapus dari daftar.`
+            : ''
+        }
+        onCancel={() => setQuizToDelete(null)}
+        onConfirm={handleConfirmDeleteQuiz}
       />
 
       <GameSessionModal
         isOpen={sessionModalOpen}
         initialMode={selectedMode}
+        initialChapter={selectedSessionChapter}
+        quizzes={quizzes}
         onClose={() => setSessionModalOpen(false)}
         onLaunch={handleLaunchSession}
       />
