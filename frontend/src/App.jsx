@@ -190,6 +190,7 @@ export default function App() {
                 setSelectedMode(mode);
                 setSessionModalOpen(true);
               }}
+              onShowToast={showToast}
             />
           )}
         </main>

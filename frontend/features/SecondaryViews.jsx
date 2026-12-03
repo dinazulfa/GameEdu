@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import RecentQuestionsCard from '../components/RecentQuestionsCard';
 import GameModeCard from '../components/GameModeCard';
+import LaporanPage from './LaporanPage';
 
 export default function SecondaryViews({
   activeNav,
@@ -11,7 +12,16 @@ export default function SecondaryViews({
   onAddQuestion,
   onEditQuestion,
   onUseMode,
+  onShowToast,
 }) {
+  if (activeNav === 'laporan') {
+    return (
+      <LaporanPage
+        onReviewQuestion={onEditQuestion}
+        onShowToast={onShowToast}
+      />
+    );
+  }
   if (activeNav === 'bank-soal') {
     return (
       <div className="center-column">
