@@ -646,3 +646,41 @@ export const REPORT_DATASETS = {
     ],
   },
 };
+
+export const INITIAL_TEACHER_PROFILE = {
+  initials: 'RZ',
+  fullName: '[Nama Guru]',
+  email: 'guru@sekolah.sch.id',
+  subject: 'Matematika',
+  school: 'SMA [Nama Sekolah]',
+  avatarTone: '#22c4ac',
+};
+
+export const INITIAL_SMARTBOARDS = [
+  {
+    id: 'sb-1',
+    name: 'Smartboard ruang XI IPA 2',
+    status: 'Aktif sekarang · terhubung 07.31',
+    connected: true,
+  },
+  {
+    id: 'sb-2',
+    name: 'Smartboard laboratorium',
+    status: 'Terakhir dipakai Jumat 28 Nov',
+    connected: false,
+  },
+];
+
+export const INITIAL_GAME_PREFERENCES = {
+  defaultDuration: '30 detik',
+  defaultMode: 'Latihan (semua main sampai akhir)',
+  showExplanation: true,
+  soundEffects: true,
+  shuffleOptions: true,
+};
+
+export const INITIAL_SECURITY_SETTINGS = {
+  autoLogout: '30 menit tidak aktif',
+  sessionReminder: true,
+  weeklyEmailSummary: false,
+};

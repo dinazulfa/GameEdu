@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react';
 import GameModeCard from '../components/GameModeCard';
 import KelasSiswaPage from './KelasSiswaPage';
 import LaporanPage from './LaporanPage';
+import PengaturanPage from './PengaturanPage';
 
 export default function SecondaryViews({
   activeNav,
@@ -18,6 +19,15 @@ export default function SecondaryViews({
   onBackHome,
   onUseMode,
   onShowToast,
+  teacherProfile,
+  onSaveProfile,
+  smartboards,
+  onConnectSmartboard,
+  onDisconnectSmartboard,
+  gamePreferences,
+  onUpdateGamePreferences,
+  securitySettings,
+  onUpdateSecuritySettings,
 }) {
   if (activeNav === 'kelas-siswa') {
     return (
@@ -41,6 +51,24 @@ export default function SecondaryViews({
       />
     );
   }
+
+  if (activeNav === 'pengaturan') {
+    return (
+      <PengaturanPage
+        teacherProfile={teacherProfile}
+        onSaveProfile={onSaveProfile}
+        smartboards={smartboards}
+        onConnectSmartboard={onConnectSmartboard}
+        onDisconnectSmartboard={onDisconnectSmartboard}
+        gamePreferences={gamePreferences}
+        onUpdateGamePreferences={onUpdateGamePreferences}
+        securitySettings={securitySettings}
+        onUpdateSecuritySettings={onUpdateSecuritySettings}
+        onShowToast={onShowToast}
+      />
+    );
+  }
+
   if (activeNav === 'sesi-game') {
     return (
       <div className="center-column">

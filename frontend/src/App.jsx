@@ -21,6 +21,10 @@ import {
   INITIAL_INVITES,
   INITIAL_CLASSES,
   DEFAULT_TEAMS,
+  INITIAL_TEACHER_PROFILE,
+  INITIAL_SMARTBOARDS,
+  INITIAL_GAME_PREFERENCES,
+  INITIAL_SECURITY_SETTINGS,
 } from '../services/dashboardData';
 
 export default function App() {
@@ -35,9 +39,17 @@ export default function App() {
   const [invites, setInvites] = useState(INITIAL_INVITES);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
 
+  const [teacherProfile, setTeacherProfile] = useState(INITIAL_TEACHER_PROFILE);
+  const [smartboards, setSmartboards] = useState(INITIAL_SMARTBOARDS);
+  const [gamePreferences, setGamePreferences] = useState(
+    INITIAL_GAME_PREFERENCES
+  );
+  const [securitySettings, setSecuritySettings] = useState(
+    INITIAL_SECURITY_SETTINGS
+  );
+
   // Full-page question add/edit state
   const [questionForm, setQuestionForm] = useState(null);
-  // { mode: 'add'|'edit', question: obj|null, defaultQuizId: string, returnTo: 'beranda'|'bank-soal' }
 
   // Quiz create/edit modal state
   const [quizModalOpen, setQuizModalOpen] = useState(false);
@@ -83,7 +95,10 @@ export default function App() {
       return {
         ...stat,
         value: `18 dari ${totalQuestions}`,
-        progress: Math.min(100, Math.round((18 / Math.max(1, totalQuestions)) * 100)),
+        progress: Math.min(
+          100,
+          Math.round((18 / Math.max(1, totalQuestions)) * 100)
+        ),
       };
     }
     if (stat.id === 'soal-hots') {
@@ -275,6 +290,37 @@ export default function App() {
     showToast('Tim default berhasil dibagi acak');
   };
 
+  const handleSaveProfile = (updatedProfile) => {
+    setTeacherProfile(updatedProfile);
+    showToast('Profil guru berhasil disimpan');
+  };
+
+  const handleConnectSmartboard = ({ name }) => {
+    const newBoard = {
+      id: `sb-${Date.now()}`,
+      name,
+      status: 'Aktif sekarang · baru saja terhubung',
+      connected: true,
+    };
+    setSmartboards((prev) => [newBoard, ...prev]);
+    showToast(`${name} berhasil dihubungkan`);
+  };
+
+  const handleDisconnectSmartboard = (boardId) => {
+    setSmartboards((prev) => prev.filter((b) => b.id !== boardId));
+    showToast('Koneksi smartboard diputuskan');
+  };
+
+  const handleUpdateGamePreferences = (patch) => {
+    setGamePreferences((prev) => ({ ...prev, ...patch }));
+    showToast('Preferensi game diperbarui');
+  };
+
+  const handleUpdateSecuritySettings = (patch) => {
+    setSecuritySettings((prev) => ({ ...prev, ...patch }));
+    showToast('Pengaturan keamanan & notifikasi diperbarui');
+  };
+
   const renderMainContent = () => {
     if (questionForm) {
       const backLabel =
@@ -412,6 +458,15 @@ export default function App() {
           setSessionModalOpen(true);
         }}
         onShowToast={showToast}
+        teacherProfile={teacherProfile}
+        onSaveProfile={handleSaveProfile}
+        smartboards={smartboards}
+        onConnectSmartboard={handleConnectSmartboard}
+        onDisconnectSmartboard={handleDisconnectSmartboard}
+        gamePreferences={gamePreferences}
+        onUpdateGamePreferences={handleUpdateGamePreferences}
+        securitySettings={securitySettings}
+        onUpdateSecuritySettings={handleUpdateSecuritySettings}
       />
     );
   };
@@ -424,6 +479,7 @@ export default function App() {
           onSelectNav={handleSelectNav}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
+          teacherProfile={teacherProfile}
         />
 
         <main className="main-area">
