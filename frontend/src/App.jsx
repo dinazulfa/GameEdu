@@ -4,11 +4,12 @@ import Sidebar from '../components/Sidebar';
 import DashboardPage from '../features/DashboardPage';
 import BankSoalPage from '../features/BankSoalPage';
 import QuestionFormPage from '../features/QuestionFormPage';
+import GameSessionsPage from '../features/GameSessionsPage';
+import SessionEditorPage from '../features/SessionEditorPage';
 import SecondaryViews from '../features/SecondaryViews';
 import {
   QuizModal,
   ConfirmDeleteModal,
-  GameSessionModal,
 } from '../components/Modals';
 import {
   INITIAL_STATS,
@@ -25,6 +26,7 @@ import {
   INITIAL_SMARTBOARDS,
   INITIAL_GAME_PREFERENCES,
   INITIAL_SECURITY_SETTINGS,
+  INITIAL_GAME_SESSIONS,
 } from '../services/dashboardData';
 
 export default function App() {
@@ -38,6 +40,7 @@ export default function App() {
   const [importJob, setImportJob] = useState(INITIAL_IMPORT);
   const [invites, setInvites] = useState(INITIAL_INVITES);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [sessions, setSessions] = useState(INITIAL_GAME_SESSIONS);
 
   const [teacherProfile, setTeacherProfile] = useState(INITIAL_TEACHER_PROFILE);
   const [smartboards, setSmartboards] = useState(INITIAL_SMARTBOARDS);
@@ -56,11 +59,14 @@ export default function App() {
   const [editingQuiz, setEditingQuiz] = useState(null);
   const [quizToDelete, setQuizToDelete] = useState(null);
 
-  const [sessionModalOpen, setSessionModalOpen] = useState(false);
-  const [selectedMode, setSelectedMode] = useState(null);
-  const [selectedSessionChapter, setSelectedSessionChapter] = useState(
-    'Bab 3 · Barisan dan deret'
-  );
+  // Full-page session create/edit state
+  const [sessionEditor, setSessionEditor] = useState({
+    open: false,
+    session: null,
+    templateName: null,
+    returnTo: 'sesi-game',
+    backLabel: 'Kembali ke bank soal',
+  });
 
   const [toast, setToast] = useState('');
 
@@ -176,18 +182,108 @@ export default function App() {
     showToast(`Kuis "${deletedTitle}" dihapus`);
   };
 
-  const handleLaunchSession = ({ mode, className, chapter }) => {
-    setNotifications((prev) => [
-      {
-        id: `n-${Date.now()}`,
-        title: `Sesi ${mode} siap`,
-        subtitle: `${className} · ${chapter}`,
-        tone: 'blue',
-        icon: 'monitor',
-      },
-      ...prev.slice(0, 2),
-    ]);
-    showToast(`Sesi ${mode} dimulai untuk ${className}`);
+  const openCreateSession = ({
+    templateName = null,
+    chapter = null,
+    returnTo = activeNav,
+    backLabel = 'Kembali ke bank soal',
+  } = {}) => {
+    setSessionEditor({
+      open: true,
+      session: chapter
+        ? {
+            chapter,
+            className: classes[0]?.name || 'XI IPA 2',
+            questionCount: 10,
+            mode: 'Latihan',
+            template: templateName || 'Speed Clash',
+          }
+        : null,
+      templateName,
+      returnTo,
+      backLabel,
+    });
+  };
+
+  const openEditSession = (session) => {
+    setSessionEditor({
+      open: true,
+      session,
+      templateName: null,
+      returnTo: 'sesi-game',
+      backLabel: 'Kembali ke sesi game',
+    });
+  };
+
+  const handleSaveSession = (savedSession, actionType) => {
+    setSessions((prev) => {
+      const exists = prev.some((s) => s.id === savedSession.id);
+      if (exists) {
+        return prev.map((s) => (s.id === savedSession.id ? savedSession : s));
+      }
+      return [savedSession, ...prev];
+    });
+
+    if (actionType === 'smartboard') {
+      setNotifications((prev) => [
+        {
+          id: `n-${Date.now()}`,
+          title: `Smartboard aktif · ${savedSession.template}`,
+          subtitle: `${savedSession.className} · ${savedSession.chapter}`,
+          tone: 'blue',
+          icon: 'monitor',
+        },
+        ...prev.slice(0, 2),
+      ]);
+      showToast(
+        `${savedSession.title} ditampilkan di smartboard (${savedSession.className})`
+      );
+    } else {
+      showToast(`Perubahan sesi "${savedSession.title}" disimpan`);
+    }
+
+    setSessionEditor((prev) => ({ ...prev, open: false, session: null }));
+    setActiveNav('sesi-game');
+  };
+
+  const handleDuplicateSession = (session) => {
+    const copy = {
+      ...session,
+      id: `ses-${Date.now()}`,
+      title: `${session.title} (Salinan)`,
+      status: 'Draf',
+      schedule: 'Belum dijadwalkan',
+    };
+    setSessions((prev) => [copy, ...prev]);
+    showToast(`Sesi "${session.title}" diduplikat`);
+  };
+
+  const handleDeleteSession = (sessionId) => {
+    const target = sessions.find((s) => s.id === sessionId);
+    setSessions((prev) => prev.filter((s) => s.id !== sessionId));
+    showToast(`Sesi "${target?.title || ''}" dihapus`);
+  };
+
+  const handleSessionPrimaryAction = (session, type) => {
+    if (type === 'start') {
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === session.id
+            ? { ...s, status: 'Berlangsung', schedule: 'Hari ini, sekarang' }
+            : s
+        )
+      );
+      showToast(`Sesi "${session.title}" dimulai`);
+      return;
+    }
+    if (type === 'smartboard') {
+      showToast(`Membuka "${session.title}" di smartboard`);
+      return;
+    }
+    if (type === 'report') {
+      setActiveNav('laporan');
+      showToast(`Menampilkan laporan "${session.title}"`);
+    }
   };
 
   const handleAcceptInvite = (inviteId) => {
@@ -350,16 +446,19 @@ export default function App() {
           notifications={notifications}
           tip={DAILY_TIP}
           invites={invites}
-          onCreateSession={() => {
-            setSelectedMode(null);
-            setSelectedSessionChapter('Bab 3 · Barisan dan deret');
-            setSessionModalOpen(true);
-          }}
-          onUseMode={(mode) => {
-            setSelectedMode(mode);
-            setSelectedSessionChapter('Bab 3 · Barisan dan deret');
-            setSessionModalOpen(true);
-          }}
+          onCreateSession={() =>
+            openCreateSession({
+              returnTo: 'beranda',
+              backLabel: 'Kembali ke bank soal',
+            })
+          }
+          onUseMode={(mode) =>
+            openCreateSession({
+              templateName: mode.name,
+              returnTo: 'beranda',
+              backLabel: 'Kembali ke bank soal',
+            })
+          }
           onAddQuestion={() =>
             openQuestionForm({
               question: null,
@@ -425,11 +524,31 @@ export default function App() {
             })
           }
           onDeleteQuestion={handleDeleteQuestion}
-          onUseQuizInSession={(quiz) => {
-            setSelectedMode(null);
-            setSelectedSessionChapter(quiz.title);
-            setSessionModalOpen(true);
-          }}
+          onUseQuizInSession={(quiz) =>
+            openCreateSession({
+              chapter: quiz.title,
+              returnTo: 'bank-soal',
+              backLabel: 'Kembali ke bank soal',
+            })
+          }
+        />
+      );
+    }
+
+    if (activeNav === 'sesi-game') {
+      return (
+        <GameSessionsPage
+          sessions={sessions}
+          onCreateSession={() =>
+            openCreateSession({
+              returnTo: 'sesi-game',
+              backLabel: 'Kembali ke sesi game',
+            })
+          }
+          onEditSession={openEditSession}
+          onDuplicateSession={handleDuplicateSession}
+          onDeleteSession={handleDeleteSession}
+          onPrimaryAction={handleSessionPrimaryAction}
         />
       );
     }
@@ -437,7 +556,6 @@ export default function App() {
     return (
       <SecondaryViews
         activeNav={activeNav}
-        gameModes={GAME_MODES}
         classes={classes}
         onAddClass={handleAddClass}
         onUpdateClass={handleUpdateClass}
@@ -453,10 +571,6 @@ export default function App() {
           })
         }
         onBackHome={() => handleSelectNav('beranda')}
-        onUseMode={(mode) => {
-          setSelectedMode(mode);
-          setSessionModalOpen(true);
-        }}
         onShowToast={showToast}
         teacherProfile={teacherProfile}
         onSaveProfile={handleSaveProfile}
@@ -473,31 +587,44 @@ export default function App() {
 
   return (
     <div className="app-outer">
-      <div className="app-shell">
-        <Sidebar
-          activeNav={activeNav}
-          onSelectNav={handleSelectNav}
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-          teacherProfile={teacherProfile}
+      {sessionEditor.open ? (
+        <SessionEditorPage
+          initialSession={sessionEditor.session}
+          initialTemplateName={sessionEditor.templateName}
+          backLabel={sessionEditor.backLabel}
+          onBack={() => {
+            setSessionEditor((prev) => ({ ...prev, open: false }));
+            setActiveNav(sessionEditor.returnTo);
+          }}
+          onSaveSession={handleSaveSession}
         />
+      ) : (
+        <div className="app-shell">
+          <Sidebar
+            activeNav={activeNav}
+            onSelectNav={handleSelectNav}
+            isOpen={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            teacherProfile={teacherProfile}
+          />
 
-        <main className="main-area">
-          <div className="mobile-topbar">
-            <button
-              type="button"
-              className="edit-btn"
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label="Buka menu navigasi"
-            >
-              <Menu size={18} />
-            </button>
-            <span className="brand-name">DOLAN</span>
-          </div>
+          <main className="main-area">
+            <div className="mobile-topbar">
+              <button
+                type="button"
+                className="edit-btn"
+                onClick={() => setSidebarOpen((v) => !v)}
+                aria-label="Buka menu navigasi"
+              >
+                <Menu size={18} />
+              </button>
+              <span className="brand-name">DOLAN</span>
+            </div>
 
-          {renderMainContent()}
-        </main>
-      </div>
+            {renderMainContent()}
+          </main>
+        </div>
+      )}
 
       <QuizModal
         isOpen={quizModalOpen}
@@ -516,16 +643,6 @@ export default function App() {
         }
         onCancel={() => setQuizToDelete(null)}
         onConfirm={handleConfirmDeleteQuiz}
-      />
-
-      <GameSessionModal
-        isOpen={sessionModalOpen}
-        initialMode={selectedMode}
-        initialChapter={selectedSessionChapter}
-        quizzes={quizzes}
-        classes={classes}
-        onClose={() => setSessionModalOpen(false)}
-        onLaunch={handleLaunchSession}
       />
 
       {toast && (

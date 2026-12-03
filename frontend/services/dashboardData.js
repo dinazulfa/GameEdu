@@ -684,3 +684,113 @@ export const INITIAL_SECURITY_SETTINGS = {
   sessionReminder: true,
   weeklyEmailSummary: false,
 };
+
+export const CLASS_OPTIONS = [
+  'XI IPA 2',
+  'XI IPA 1',
+  'X IPA 1',
+  'XI IPS 1',
+];
+
+export const CHAPTER_OPTIONS = [
+  'Bab 3 · Barisan dan deret',
+  'Bab 2 · Fungsi',
+  'Bab 1 · Eksponen dan logaritma',
+  'Sistem gerak manusia',
+];
+
+export const SESSION_TEMPLATES = [
+  {
+    id: 'speed-clash',
+    name: 'Speed Clash',
+    badge: 'MVP',
+    description:
+      'Tercepat menjawab benar dapat poin terbanyak. Buzzer di HP siswa.',
+    meta: 'C1–C2 · individu',
+  },
+  {
+    id: 'territory-grid',
+    name: 'Territory Grid',
+    badge: 'Bonus',
+    description:
+      'Tim merebut petak papan di smartboard. Petak sulit bernilai lebih tinggi.',
+    meta: 'C2–C3 · tim',
+  },
+  {
+    id: 'coin-wager',
+    name: 'Coin Wager',
+    badge: 'Semester depan',
+    description:
+      'Siswa mempertaruhkan koin sesuai keyakinan sebelum jawaban dibuka.',
+    meta: 'C4–C5 · metakognisi',
+  },
+];
+
+export const SESSION_MODES = [
+  {
+    id: 'Latihan',
+    label: 'Latihan · semua siswa main sampai akhir',
+  },
+  {
+    id: 'Arena',
+    label: 'Arena · eliminasi + revival',
+  },
+];
+
+export const INITIAL_GAME_SESSIONS = [
+  {
+    id: 'ses-1',
+    title: 'Pemanasan Bab 3',
+    chapter: 'Bab 3 · Barisan dan deret',
+    mode: 'Latihan',
+    template: 'Speed Clash',
+    className: 'XI IPA 2',
+    schedule: 'Hari ini, 07.30',
+    status: 'Berlangsung',
+    questionCount: 10,
+  },
+  {
+    id: 'ses-2',
+    title: 'Turnamen fungsi',
+    chapter: 'Bab 2 · Fungsi',
+    mode: 'Arena',
+    template: 'Rebut Sawah',
+    className: 'X IPA 1',
+    schedule: 'Kamis 3 Des, 09.00',
+    status: 'Terjadwal',
+    questionCount: 15,
+  },
+  {
+    id: 'ses-3',
+    title: 'Remedial Bab 3',
+    chapter: 'Bab 3 · Barisan dan deret',
+    mode: 'Latihan',
+    template: 'Speed Clash',
+    className: 'XI IPA 2',
+    schedule: 'Jumat 4 Des, 10.15',
+    status: 'Terjadwal',
+    questionCount: 10,
+  },
+  {
+    id: 'ses-4',
+    title: 'Kuis gerak manusia',
+    chapter: 'Sistem gerak manusia',
+    mode: 'Latihan',
+    template: 'Speed Clash',
+    className: 'XI IPA 1',
+    schedule: 'Senin 30 Nov, 08.00',
+    status: 'Selesai',
+    questionCount: 12,
+  },
+  {
+    id: 'ses-5',
+    title: 'Rebut Sawah eksponen',
+    chapter: 'Bab 1 · Eksponen dan logaritma',
+    mode: 'Arena',
+    template: 'Rebut Sawah',
+    className: 'X IPA 1',
+    schedule: 'Belum dijadwalkan',
+    status: 'Draf',
+    questionCount: 10,
+  },
+];
