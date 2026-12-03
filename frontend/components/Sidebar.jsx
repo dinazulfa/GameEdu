@@ -17,7 +17,19 @@ const NAV_ITEMS = [
   { id: 'pengaturan', label: 'Pengaturan', icon: Settings },
 ];
 
-export default function Sidebar({ activeNav, onSelectNav, isOpen, onClose }) {
+export default function Sidebar({
+  activeNav,
+  onSelectNav,
+  isOpen,
+  onClose,
+  teacherProfile,
+}) {
+  const initials = teacherProfile?.initials || 'RZ';
+  const fullName = teacherProfile?.fullName || '[Nama Guru]';
+  const subject = teacherProfile?.subject || 'Matematika';
+  const school = teacherProfile?.school || 'SMA [Nama]';
+  const avatarTone = teacherProfile?.avatarTone;
+
   return (
     <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Navigasi utama">
       <div>
@@ -54,12 +66,15 @@ export default function Sidebar({ activeNav, onSelectNav, isOpen, onClose }) {
       </div>
 
       <div className="sidebar-profile">
-        <div className="profile-avatar">RZ</div>
-        <div className="profile-name">[Nama Guru]</div>
+        <div
+          className="profile-avatar"
+          style={avatarTone ? { backgroundColor: avatarTone } : undefined}
+        >
+          {initials}
+        </div>
+        <div className="profile-name">{fullName}</div>
         <div className="profile-meta">
-          Matematika · SMA
-          <br />
-          [Nama]
+          {subject} · {school}
         </div>
       </div>
     </aside>

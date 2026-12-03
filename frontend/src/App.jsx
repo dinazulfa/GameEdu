@@ -12,6 +12,10 @@ import {
   INITIAL_NOTIFICATIONS,
   DAILY_TIP,
   INITIAL_INVITES,
+  INITIAL_TEACHER_PROFILE,
+  INITIAL_SMARTBOARDS,
+  INITIAL_GAME_PREFERENCES,
+  INITIAL_SECURITY_SETTINGS,
 } from '../services/dashboardData';
 
 export default function App() {
@@ -29,6 +33,15 @@ export default function App() {
 
   const [sessionModalOpen, setSessionModalOpen] = useState(false);
   const [selectedMode, setSelectedMode] = useState(null);
+
+  const [teacherProfile, setTeacherProfile] = useState(INITIAL_TEACHER_PROFILE);
+  const [smartboards, setSmartboards] = useState(INITIAL_SMARTBOARDS);
+  const [gamePreferences, setGamePreferences] = useState(
+    INITIAL_GAME_PREFERENCES
+  );
+  const [securitySettings, setSecuritySettings] = useState(
+    INITIAL_SECURITY_SETTINGS
+  );
 
   const [toast, setToast] = useState('');
 
@@ -107,6 +120,37 @@ export default function App() {
     showToast('Ajakan berbagi soal diterima');
   };
 
+  const handleSaveProfile = (updatedProfile) => {
+    setTeacherProfile(updatedProfile);
+    showToast('Profil guru berhasil disimpan');
+  };
+
+  const handleConnectSmartboard = ({ name }) => {
+    const newBoard = {
+      id: `sb-${Date.now()}`,
+      name,
+      status: 'Aktif sekarang · baru saja terhubung',
+      connected: true,
+    };
+    setSmartboards((prev) => [newBoard, ...prev]);
+    showToast(`${name} berhasil dihubungkan`);
+  };
+
+  const handleDisconnectSmartboard = (boardId) => {
+    setSmartboards((prev) => prev.filter((b) => b.id !== boardId));
+    showToast('Koneksi smartboard diputuskan');
+  };
+
+  const handleUpdateGamePreferences = (patch) => {
+    setGamePreferences((prev) => ({ ...prev, ...patch }));
+    showToast('Preferensi game diperbarui');
+  };
+
+  const handleUpdateSecuritySettings = (patch) => {
+    setSecuritySettings((prev) => ({ ...prev, ...patch }));
+    showToast('Pengaturan keamanan & notifikasi diperbarui');
+  };
+
   return (
     <div className="app-outer">
       <div className="app-shell">
@@ -115,6 +159,7 @@ export default function App() {
           onSelectNav={setActiveNav}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
+          teacherProfile={teacherProfile}
         />
 
         <main className="main-area">
@@ -190,6 +235,16 @@ export default function App() {
                 setSelectedMode(mode);
                 setSessionModalOpen(true);
               }}
+              onShowToast={showToast}
+              teacherProfile={teacherProfile}
+              onSaveProfile={handleSaveProfile}
+              smartboards={smartboards}
+              onConnectSmartboard={handleConnectSmartboard}
+              onDisconnectSmartboard={handleDisconnectSmartboard}
+              gamePreferences={gamePreferences}
+              onUpdateGamePreferences={handleUpdateGamePreferences}
+              securitySettings={securitySettings}
+              onUpdateSecuritySettings={handleUpdateSecuritySettings}
             />
           )}
         </main>

@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import RecentQuestionsCard from '../components/RecentQuestionsCard';
 import GameModeCard from '../components/GameModeCard';
+import PengaturanPage from './PengaturanPage';
 
 export default function SecondaryViews({
   activeNav,
@@ -11,7 +12,33 @@ export default function SecondaryViews({
   onAddQuestion,
   onEditQuestion,
   onUseMode,
+  onShowToast,
+  teacherProfile,
+  onSaveProfile,
+  smartboards,
+  onConnectSmartboard,
+  onDisconnectSmartboard,
+  gamePreferences,
+  onUpdateGamePreferences,
+  securitySettings,
+  onUpdateSecuritySettings,
 }) {
+  if (activeNav === 'pengaturan') {
+    return (
+      <PengaturanPage
+        teacherProfile={teacherProfile}
+        onSaveProfile={onSaveProfile}
+        smartboards={smartboards}
+        onConnectSmartboard={onConnectSmartboard}
+        onDisconnectSmartboard={onDisconnectSmartboard}
+        gamePreferences={gamePreferences}
+        onUpdateGamePreferences={onUpdateGamePreferences}
+        securitySettings={securitySettings}
+        onUpdateSecuritySettings={onUpdateSecuritySettings}
+        onShowToast={onShowToast}
+      />
+    );
+  }
   if (activeNav === 'bank-soal') {
     return (
       <div className="center-column">
