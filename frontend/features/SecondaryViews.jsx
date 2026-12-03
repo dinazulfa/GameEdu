@@ -1,16 +1,13 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import RecentQuestionsCard from '../components/RecentQuestionsCard';
-import GameModeCard from '../components/GameModeCard';
 
 export default function SecondaryViews({
   activeNav,
   questions,
-  gameModes,
   onBackHome,
   onAddQuestion,
   onEditQuestion,
-  onUseMode,
 }) {
   if (activeNav === 'bank-soal') {
     return (
@@ -39,37 +36,10 @@ export default function SecondaryViews({
     );
   }
 
-  if (activeNav === 'sesi-game') {
-    return (
-      <div className="center-column">
-        <div className="subpage-card">
-          <div className="subpage-header">
-            <div>
-              <h1 className="section-card-title">Sesi Game</h1>
-              <p className="mode-desc">
-                Pilih mode permainan kelas yang ingin dijalankan.
-              </p>
-            </div>
-            <button type="button" className="edit-btn" onClick={onBackHome}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <ArrowLeft size={14} /> Beranda
-              </span>
-            </button>
-          </div>
-          <div className="center-column">
-            {gameModes.map((mode) => (
-              <GameModeCard key={mode.id} mode={mode} onUseMode={onUseMode} />
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   const titles = {
     'kelas-siswa': {
       title: 'Kelas & Siswa',
-      desc: 'Daftar kelas aktif: XI IPA 1, XI IPA 2, dan XI IPS 1.',
+      desc: 'Daftar kelas aktif: XI IPA 1, XI IPA 2, dan X IPA 1.',
     },
     laporan: {
       title: 'Laporan',
