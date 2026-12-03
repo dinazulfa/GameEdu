@@ -116,7 +116,6 @@ export function QuestionModal({ isOpen, initialQuestion, onClose, onSave }) {
   );
 }
 
-<<<<<<< HEAD
 export function QuizModal({ isOpen, initialQuiz, onClose, onSave }) {
   const [title, setTitle] = useState('');
   const [code, setCode] = useState('');
