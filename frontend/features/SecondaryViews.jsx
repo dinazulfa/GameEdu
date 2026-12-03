@@ -1,13 +1,34 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import GameModeCard from '../components/GameModeCard';
+import KelasSiswaPage from './KelasSiswaPage';
 
 export default function SecondaryViews({
   activeNav,
   gameModes,
+  classes,
+  onAddClass,
+  onUpdateClass,
+  onSaveStudent,
+  onDeleteStudent,
+  onImportStudents,
+  onShuffleTeams,
   onBackHome,
   onUseMode,
 }) {
+  if (activeNav === 'kelas-siswa') {
+    return (
+      <KelasSiswaPage
+        classes={classes}
+        onAddClass={onAddClass}
+        onUpdateClass={onUpdateClass}
+        onSaveStudent={onSaveStudent}
+        onDeleteStudent={onDeleteStudent}
+        onImportStudents={onImportStudents}
+        onShuffleTeams={onShuffleTeams}
+      />
+    );
+  }
   if (activeNav === 'sesi-game') {
     return (
       <div className="center-column">

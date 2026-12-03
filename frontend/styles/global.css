@@ -1860,6 +1860,364 @@ textarea {
   padding-top: 4px;
 }
 
+/* Kelas & Siswa Page */
+.kelas-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.kelas-page-header {
+  padding-top: 2px;
+}
+
+.kelas-page-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.kelas-page-subtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.kelas-layout {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.kelas-sidebar-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.kelas-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kelas-list-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.btn-primary-pill {
+  background-color: var(--blue-primary);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary-pill:hover {
+  background-color: var(--blue-hover);
+}
+
+.btn-primary-sm {
+  background-color: var(--blue-primary);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 9px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary-sm:hover {
+  background-color: var(--blue-hover);
+}
+
+.kelas-outline-btn {
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid #d6e0f0;
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.kelas-outline-btn:hover {
+  background-color: #f8fafd;
+  border-color: #b9cef2;
+}
+
+.add-class-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+}
+
+.add-class-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.add-class-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.add-class-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #d6e0f0;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  background-color: #ffffff;
+  outline: none;
+}
+
+.add-class-input:focus {
+  border-color: var(--blue-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.add-class-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.kelas-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kelas-item-card {
+  width: 100%;
+  text-align: left;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.kelas-item-card:hover {
+  border-color: #c5d6f5;
+}
+
+.kelas-item-card.active {
+  border: 1.5px solid var(--blue-primary);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+}
+
+.kelas-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kelas-item-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.kelas-item-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.kelas-item-code {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.kelas-item-code strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.kelas-detail-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 22px 24px;
+  min-width: 0;
+}
+
+.kelas-detail-title {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.kelas-detail-meta {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.kelas-toolbar {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.kelas-table-wrap {
+  margin-top: 16px;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.kelas-table {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.kelas-table thead th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.kelas-table tbody td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #f1f5f9;
+  color: var(--text-primary);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.kelas-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.kelas-table .col-no {
+  width: 38px;
+  color: var(--text-muted);
+}
+
+.kelas-table .col-name {
+  font-weight: 600;
+}
+
+.kelas-table .col-nis {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.kelas-table .col-status {
+  font-size: 12.5px;
+}
+
+.kelas-table .col-status.aktif {
+  color: var(--text-secondary);
+}
+
+.kelas-table .col-status.pending {
+  color: var(--text-muted);
+}
+
+.kelas-table .col-actions {
+  text-align: right;
+  width: 120px;
+}
+
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.team-pill.komering {
+  background-color: var(--indigo-soft);
+  color: #3652d9;
+}
+
+.team-pill.ogan {
+  background-color: var(--amber-soft);
+  color: #b45309;
+}
+
+.team-pill.lematang {
+  background-color: var(--teal-soft);
+  color: var(--teal-text);
+}
+
+.team-pill.musi {
+  background-color: #fce7f3;
+  color: #be185d;
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.table-action-btn {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid #d6e0f0;
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.table-action-btn:hover {
+  background-color: #f8fafd;
+  border-color: #b9cef2;
+}
+
+.table-action-btn.danger:hover {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+  color: var(--danger-primary);
+}
+
+.kelas-empty-row {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: var(--text-muted) !important;
+  white-space: normal !important;
+}
+
 /* Responsive */
 @media (max-width: 1080px) {
   .dashboard-grid {
@@ -1868,6 +2226,10 @@ textarea {
 
   .quiz-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kelas-layout {
+    grid-template-columns: 1fr;
   }
 }
 

@@ -377,3 +377,65 @@ export const INITIAL_INVITES = [
     accepted: false,
   },
 ];
+
+export const DEFAULT_TEAMS = ['Komering', 'Ogan', 'Lematang', 'Musi'];
+
+export const ACADEMIC_TERMS = [
+  '2026/2027 · Ganjil',
+  '2026/2027 · Genap',
+  '2025/2026 · Genap',
+];
+
+export const INITIAL_CLASSES = [
+  {
+    id: 'cls-xi-ipa-2',
+    name: 'XI IPA 2',
+    subject: 'Matematika',
+    academicTerm: '2026/2027 · Ganjil',
+    joinCode: 'KLS-7Q2',
+    totalStudents: 32,
+    students: [
+      { id: 's-1', name: 'Rara Anggraini', nis: '20261040', team: 'Komering', status: 'Aktif' },
+      { id: 's-2', name: 'Dimas Saputra', nis: '20261041', team: 'Ogan', status: 'Aktif' },
+      { id: 's-3', name: 'Salsabila Putri', nis: '20261042', team: 'Lematang', status: 'Aktif' },
+      { id: 's-4', name: 'Fajar Ramadhan', nis: '20261043', team: 'Musi', status: 'Belum login' },
+      { id: 's-5', name: 'Nadia Kusuma', nis: '20261044', team: 'Komering', status: 'Aktif' },
+      { id: 's-6', name: 'Bagas Pratama', nis: '20261045', team: 'Ogan', status: 'Aktif' },
+      { id: 's-7', name: 'Intan Permata', nis: '20261046', team: 'Lematang', status: 'Aktif' },
+      { id: 's-8', name: 'Rizky Maulana', nis: '20261047', team: 'Musi', status: 'Aktif' },
+      { id: 's-9', name: 'Aulia Rahma', nis: '20261048', team: 'Komering', status: 'Aktif' },
+      { id: 's-10', name: 'Galih Prasetyo', nis: '20261049', team: 'Ogan', status: 'Belum login' },
+    ],
+  },
+  {
+    id: 'cls-xi-ipa-1',
+    name: 'XI IPA 1',
+    subject: 'Matematika',
+    academicTerm: '2026/2027 · Ganjil',
+    joinCode: 'KLS-5M8',
+    totalStudents: 30,
+    students: [
+      { id: 's-101', name: 'Nayla Azzahra', nis: '20261001', team: 'Komering', status: 'Aktif' },
+      { id: 's-102', name: 'Rafi Akbar', nis: '20261002', team: 'Ogan', status: 'Aktif' },
+      { id: 's-103', name: 'Keisha Maharani', nis: '20261003', team: 'Lematang', status: 'Aktif' },
+      { id: 's-104', name: 'Ilham Nugroho', nis: '20261004', team: 'Musi', status: 'Belum login' },
+      { id: 's-105', name: 'Tiara Puspita', nis: '20261005', team: 'Komering', status: 'Aktif' },
+      { id: 's-106', name: 'Zaki Firmansyah', nis: '20261006', team: 'Ogan', status: 'Aktif' },
+    ],
+  },
+  {
+    id: 'cls-xi-ips-1',
+    name: 'XI IPS 1',
+    subject: 'Matematika',
+    academicTerm: '2026/2027 · Ganjil',
+    joinCode: 'KLS-9T5',
+    totalStudents: 31,
+    students: [
+      { id: 's-201', name: 'Dinda Larasati', nis: '20261070', team: 'Komering', status: 'Aktif' },
+      { id: 's-202', name: 'Bayu Wijaya', nis: '20261071', team: 'Ogan', status: 'Aktif' },
+      { id: 's-203', name: 'Citra Kirana', nis: '20261072', team: 'Lematang', status: 'Belum login' },
+      { id: 's-204', name: 'Hendra Gunawan', nis: '20261073', team: 'Musi', status: 'Aktif' },
+      { id: 's-205', name: 'Maya Safitri', nis: '20261074', team: 'Komering', status: 'Aktif' },
+    ],
+  },
+];

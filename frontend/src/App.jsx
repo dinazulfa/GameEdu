@@ -19,6 +19,8 @@ import {
   INITIAL_NOTIFICATIONS,
   DAILY_TIP,
   INITIAL_INVITES,
+  INITIAL_CLASSES,
+  DEFAULT_TEAMS,
 } from '../services/dashboardData';
 
 export default function App() {
@@ -28,6 +30,7 @@ export default function App() {
   const [quizzes, setQuizzes] = useState(INITIAL_QUIZZES);
   const [selectedQuizId, setSelectedQuizId] = useState('quiz-b3');
   const [questions, setQuestions] = useState(INITIAL_QUESTIONS);
+  const [classes, setClasses] = useState(INITIAL_CLASSES);
   const [importJob, setImportJob] = useState(INITIAL_IMPORT);
   const [invites, setInvites] = useState(INITIAL_INVITES);
   const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
@@ -186,6 +189,92 @@ export default function App() {
     setActiveNav(navId);
   };
 
+  const handleAddClass = (newClass) => {
+    setClasses((prev) => [newClass, ...prev]);
+    showToast(`Kelas ${newClass.name} berhasil ditambahkan`);
+  };
+
+  const handleUpdateClass = (updatedClass) => {
+    setClasses((prev) =>
+      prev.map((cls) => (cls.id === updatedClass.id ? updatedClass : cls))
+    );
+    showToast(`Kelas ${updatedClass.name} diperbarui`);
+  };
+
+  const handleSaveStudent = (classId, savedStudent) => {
+    let isUpdate = false;
+    setClasses((prev) =>
+      prev.map((cls) => {
+        if (cls.id !== classId) return cls;
+        const exists = cls.students.some((s) => s.id === savedStudent.id);
+        isUpdate = exists;
+        const nextStudents = exists
+          ? cls.students.map((s) => (s.id === savedStudent.id ? savedStudent : s))
+          : [...cls.students, savedStudent];
+        return {
+          ...cls,
+          students: nextStudents,
+          totalStudents: exists
+            ? cls.totalStudents
+            : Math.max((cls.totalStudents || 0) + 1, nextStudents.length),
+        };
+      })
+    );
+    showToast(isUpdate ? 'Data siswa diperbarui' : 'Siswa baru ditambahkan');
+  };
+
+  const handleDeleteStudent = (classId, studentId) => {
+    setClasses((prev) =>
+      prev.map((cls) => {
+        if (cls.id !== classId) return cls;
+        const nextStudents = cls.students.filter((s) => s.id !== studentId);
+        return {
+          ...cls,
+          students: nextStudents,
+          totalStudents: Math.max(0, (cls.totalStudents || cls.students.length) - 1),
+        };
+      })
+    );
+    showToast('Siswa dihapus dari kelas');
+  };
+
+  const handleImportStudents = (classId, importedStudents) => {
+    setClasses((prev) =>
+      prev.map((cls) => {
+        if (cls.id !== classId) return cls;
+        const nextStudents = [...cls.students, ...importedStudents];
+        return {
+          ...cls,
+          students: nextStudents,
+          totalStudents: Math.max(
+            (cls.totalStudents || 0) + importedStudents.length,
+            nextStudents.length
+          ),
+        };
+      })
+    );
+    showToast(`${importedStudents.length} siswa diimpor dari CSV`);
+  };
+
+  const handleShuffleTeams = (classId) => {
+    setClasses((prev) =>
+      prev.map((cls) => {
+        if (cls.id !== classId) return cls;
+        const indices = cls.students.map((_, i) => i);
+        for (let i = indices.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        const reassigned = cls.students.map((student, idx) => ({
+          ...student,
+          team: DEFAULT_TEAMS[indices[idx] % DEFAULT_TEAMS.length],
+        }));
+        return { ...cls, students: reassigned };
+      })
+    );
+    showToast('Tim default berhasil dibagi acak');
+  };
+
   const renderMainContent = () => {
     if (questionForm) {
       const backLabel =
@@ -303,6 +392,13 @@ export default function App() {
       <SecondaryViews
         activeNav={activeNav}
         gameModes={GAME_MODES}
+        classes={classes}
+        onAddClass={handleAddClass}
+        onUpdateClass={handleUpdateClass}
+        onSaveStudent={handleSaveStudent}
+        onDeleteStudent={handleDeleteStudent}
+        onImportStudents={handleImportStudents}
+        onShuffleTeams={handleShuffleTeams}
         onBackHome={() => handleSelectNav('beranda')}
         onUseMode={(mode) => {
           setSelectedMode(mode);
@@ -363,6 +459,7 @@ export default function App() {
         initialMode={selectedMode}
         initialChapter={selectedSessionChapter}
         quizzes={quizzes}
+        classes={classes}
         onClose={() => setSessionModalOpen(false)}
         onLaunch={handleLaunchSession}
       />
