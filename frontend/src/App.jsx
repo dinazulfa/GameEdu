@@ -399,11 +399,19 @@ export default function App() {
         onDeleteStudent={handleDeleteStudent}
         onImportStudents={handleImportStudents}
         onShuffleTeams={handleShuffleTeams}
+        onEditQuestion={(q) =>
+          openQuestionForm({
+            question: q,
+            defaultQuizId: q?.quizId || 'quiz-b3',
+            returnTo: activeNav,
+          })
+        }
         onBackHome={() => handleSelectNav('beranda')}
         onUseMode={(mode) => {
           setSelectedMode(mode);
           setSessionModalOpen(true);
         }}
+        onShowToast={showToast}
       />
     );
   };

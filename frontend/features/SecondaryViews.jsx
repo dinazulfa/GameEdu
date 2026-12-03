@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import GameModeCard from '../components/GameModeCard';
 import KelasSiswaPage from './KelasSiswaPage';
+import LaporanPage from './LaporanPage';
 
 export default function SecondaryViews({
   activeNav,
@@ -13,8 +14,10 @@ export default function SecondaryViews({
   onDeleteStudent,
   onImportStudents,
   onShuffleTeams,
+  onEditQuestion,
   onBackHome,
   onUseMode,
+  onShowToast,
 }) {
   if (activeNav === 'kelas-siswa') {
     return (
@@ -26,6 +29,15 @@ export default function SecondaryViews({
         onDeleteStudent={onDeleteStudent}
         onImportStudents={onImportStudents}
         onShuffleTeams={onShuffleTeams}
+      />
+    );
+  }
+
+  if (activeNav === 'laporan') {
+    return (
+      <LaporanPage
+        onReviewQuestion={onEditQuestion}
+        onShowToast={onShowToast}
       />
     );
   }
